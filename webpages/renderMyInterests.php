@@ -5,7 +5,10 @@ function renderMyInterests($title, $error, $message, $rolearray, $interestarray)
     global $link, $yespanels, $nopanels, $yespeople, $nopeople;
     global $otherroles, $newrow;
     $rolerows = $rolearray['count'];
-    $interestrows = $interestarray['count'];
+    // With SHOW_MEMBER_INTERESTS off, the interests question isn't shown, and the form posts no
+    // interest rows, so saving the page leaves participants' existing interests as they are.
+    $showInterests = !defined('SHOW_MEMBER_INTERESTS') || SHOW_MEMBER_INTERESTS === true;
+    $interestrows = $showInterests ? $interestarray['count'] : 0;
 
     participant_header($title, false, 'Normal', true);
     echo("<div class=\"mt-2\">");
@@ -108,28 +111,30 @@ function renderMyInterests($title, $error, $message, $rolearray, $interestarray)
     echo "</div></div>\n";
 
 
-    echo "<p class=\"mt-3\">From which of the following areas would you consider being a panelist? (Check all that apply):</p>\n";
-    echo "<div class=\"row mt-3\">\n";
-    echo "    <div class=\"col-12 interests-list-container\">\n";
-    for ($i = 0; $i < $interestrows; $i++) {
-        echo "        <div class=\"interest-entry-container\">\n";
-        echo "            <label for=\"willdointerest" . $i . "\">\n";
-        echo "                <input type=\"checkbox\" name=\"willdointerest" . $i . "\" id=\"willdointerest" . $i . "\"";
-        if (isset($interestarray[$i]["badgeid"])) {
-            echo " checked";
+    if ($showInterests) {
+        echo "<p class=\"mt-3\">From which of the following areas would you consider being a panelist? (Check all that apply):</p>\n";
+        echo "<div class=\"row mt-3\">\n";
+        echo "    <div class=\"col-12 interests-list-container\">\n";
+        for ($i = 0; $i < $interestrows; $i++) {
+            echo "        <div class=\"interest-entry-container\">\n";
+            echo "            <label for=\"willdointerest" . $i . "\">\n";
+            echo "                <input type=\"checkbox\" name=\"willdointerest" . $i . "\" id=\"willdointerest" . $i . "\"";
+            if (isset($interestarray[$i]["badgeid"])) {
+                echo " checked";
+            }
+            if (!may_I('my_gen_int_write')) {
+                echo " disabled";
+            }
+            echo " class=\"mr-2\" />";
+            echo $interestarray[$i]["interestname"] . "</label>\n";
+            echo "            <input type=\"hidden\" name=\"diddointerest" . $i . "\" value=\"";
+            echo ((isset($interestarray[$i]["badgeid"])) ? 1 : 0) . "\" />\n";
+            echo "            <input type=\"hidden\" name=\"interestid" . $i . "\" value=\"" . $interestarray[$i]["interestid"] . "\" />\n";
+            echo "            <input type=\"hidden\" name=\"interestname" . $i . "\" value=\"" . $interestarray[$i]["interestname"] . "\" />\n";
+            echo "        </div>\n";
         }
-        if (!may_I('my_gen_int_write')) {
-            echo " disabled";
-        }
-        echo " class=\"mr-2\" />";
-        echo $interestarray[$i]["interestname"] . "</label>\n";
-        echo "            <input type=\"hidden\" name=\"diddointerest" . $i . "\" value=\"";
-        echo ((isset($interestarray[$i]["badgeid"])) ? 1 : 0) . "\" />\n";
-        echo "            <input type=\"hidden\" name=\"interestid" . $i . "\" value=\"" . $interestarray[$i]["interestid"] . "\" />\n";
-        echo "            <input type=\"hidden\" name=\"interestname" . $i . "\" value=\"" . $interestarray[$i]["interestname"] . "\" />\n";
-        echo "        </div>\n";
+        echo "</div></div>\n";
     }
-    echo "</div></div>\n";
 
 
     echo "<div id=\"submit\" class=\"row mt-3\"><div class=\"col-12\">\n";
