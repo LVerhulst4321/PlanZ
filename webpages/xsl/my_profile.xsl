@@ -9,6 +9,7 @@
     <xsl:param name="enableShareEmailQuestion" select="'0'"/>
     <xsl:param name="enableUsePhotoQuestion" select="'0'"/>
     <xsl:param name="enableBestwayQuestion" select="'0'"/>
+    <xsl:param name="requirePermissions" select="'0'"/><!-- 1: REQUIRE_PROFILE_PERMISSIONS is on -->
     <xsl:param name="useRegSystem" select="0"/>
     <xsl:param name="maxBioLen" select="500"/>
     <xsl:param name="enableBioEdit" select="'0'"/>
@@ -66,12 +67,18 @@
                             </div>
                             <div class="col-auto">
                                 <select id="interested" name="interested" class="mb-2 pl-2 pr-4 mycontrol">
-                                    <option value="0">
-                                        <xsl:if test="$interested=0 or not ($interested)">
-                                            <xsl:attribute name="selected">selected</xsl:attribute>
-                                        </xsl:if>
-                                        <xsl:text disable-output-escaping="yes">&amp;nbsp;</xsl:text>
-                                    </option>
+                                    <xsl:if test="$requirePermissions = '1'">
+                                        <xsl:attribute name="data-required">1</xsl:attribute>
+                                    </xsl:if>
+                                    <!-- Once answered, a required question can't go back to unanswered. -->
+                                    <xsl:if test="not($requirePermissions = '1' and ($interested = '1' or $interested = '2'))">
+                                        <option value="0">
+                                            <xsl:if test="$interested=0 or not ($interested)">
+                                                <xsl:attribute name="selected">selected</xsl:attribute>
+                                            </xsl:if>
+                                            <xsl:text disable-output-escaping="yes">&amp;nbsp;</xsl:text>
+                                        </option>
+                                    </xsl:if>
                                     <option value="1">
                                         <xsl:if test="$interested=1">
                                             <xsl:attribute name="selected">selected</xsl:attribute>
@@ -85,6 +92,7 @@
                                         No
                                     </option>
                                 </select>
+                                <div class="invalid-feedback">Please answer this question.</div>
                             </div>
                         </div>
                     </fieldset>
@@ -100,13 +108,19 @@
                                     </div>
                                     <div class="col-auto">
                                         <select id="share_email" name="share_email" class="mb-2 pl-2 pr-4 mycontrol">
-                                            <option value="0">
-                                                <xsl:if
-                                                test="not($share_email)"><!-- select for null or zero -->
-                                                    <xsl:attribute name="selected">selected</xsl:attribute>
-                                                </xsl:if>
-                                                <xsl:text disable-output-escaping="yes">&amp;nbsp;</xsl:text>
-                                            </option>
+                                            <xsl:if test="$requirePermissions = '1'">
+                                                <xsl:attribute name="data-required">1</xsl:attribute>
+                                            </xsl:if>
+                                            <!-- Once answered, a required question can't go back to unanswered. -->
+                                            <xsl:if test="not($requirePermissions = '1' and ($share_email = '1' or $share_email = '2'))">
+                                                <option value="0">
+                                                    <xsl:if
+                                                    test="not($share_email)"><!-- select for null or zero -->
+                                                        <xsl:attribute name="selected">selected</xsl:attribute>
+                                                    </xsl:if>
+                                                    <xsl:text disable-output-escaping="yes">&amp;nbsp;</xsl:text>
+                                                </option>
+                                            </xsl:if>
                                             <option value="2">
                                                 <xsl:if test="$share_email = '2'">
                                                     <xsl:attribute name="selected">selected</xsl:attribute>
@@ -120,6 +134,7 @@
                                                 Yes
                                             </option>
                                         </select>
+                                        <div class="invalid-feedback">Please answer this question.</div>
                                     </div>
                                 </div>
                             </fieldset>
@@ -140,12 +155,18 @@
                                     </div>
                                     <div class="col-auto">
                                         <select id="use_photo" name="use_photo" class="mb-2 pl-2 pr-4 mycontrol">
-                                            <option value="0">
-                                                <xsl:if test="not($use_photo)">
-                                                    <xsl:attribute name="selected">selected</xsl:attribute>
-                                                </xsl:if>
-                                                <xsl:text disable-output-escaping="yes">&amp;nbsp;</xsl:text>
-                                            </option>
+                                            <xsl:if test="$requirePermissions = '1'">
+                                                <xsl:attribute name="data-required">1</xsl:attribute>
+                                            </xsl:if>
+                                            <!-- Once answered, a required question can't go back to unanswered. -->
+                                            <xsl:if test="not($requirePermissions = '1' and ($use_photo = '1' or $use_photo = '2'))">
+                                                <option value="0">
+                                                    <xsl:if test="not($use_photo)">
+                                                        <xsl:attribute name="selected">selected</xsl:attribute>
+                                                    </xsl:if>
+                                                    <xsl:text disable-output-escaping="yes">&amp;nbsp;</xsl:text>
+                                                </option>
+                                            </xsl:if>
                                             <option value="2">
                                                 <xsl:if test="$use_photo = '2'">
                                                     <xsl:attribute name="selected">selected</xsl:attribute>
@@ -159,6 +180,7 @@
                                                 Yes
                                             </option>
                                         </select>
+                                        <div class="invalid-feedback">Please answer this question.</div>
                                     </div>
                                 </div>
                             </fieldset>
@@ -179,12 +201,18 @@
                                     </div>
                                     <div class="col-auto">
                                         <select id="allow_streaming" name="allow_streaming" class="mb-2 pl-2 pr-4 mycontrol">
-                                            <option value="null">
-                                                <xsl:if test="not($allow_streaming)">
-                                                    <xsl:attribute name="selected">selected</xsl:attribute>
-                                                </xsl:if>
-                                                <xsl:text disable-output-escaping="yes">&amp;nbsp;</xsl:text>
-                                            </option>
+                                            <xsl:if test="$requirePermissions = '1'">
+                                                <xsl:attribute name="data-required">1</xsl:attribute>
+                                            </xsl:if>
+                                            <!-- Once answered, a required question can't go back to unanswered. -->
+                                            <xsl:if test="not($requirePermissions = '1' and ($allow_streaming = '1' or $allow_streaming = '2'))">
+                                                <option value="null">
+                                                    <xsl:if test="not($allow_streaming)">
+                                                        <xsl:attribute name="selected">selected</xsl:attribute>
+                                                    </xsl:if>
+                                                    <xsl:text disable-output-escaping="yes">&amp;nbsp;</xsl:text>
+                                                </option>
+                                            </xsl:if>
                                             <option value="2">
                                                 <xsl:if test="$allow_streaming = '2'">
                                                     <xsl:attribute name="selected">selected</xsl:attribute>
@@ -198,6 +226,7 @@
                                                 Yes
                                             </option>
                                         </select>
+                                        <div class="invalid-feedback">Please answer this question.</div>
                                     </div>
                                 </div>
                             </fieldset>
@@ -218,12 +247,18 @@
                                     </div>
                                     <div class="col-auto">
                                         <select id="allow_recording" name="allow_recording" class="mb-2 pl-2 pr-4 mycontrol">
-                                            <option value="null">
-                                                <xsl:if test="not($allow_recording)">
-                                                    <xsl:attribute name="selected">selected</xsl:attribute>
-                                                </xsl:if>
-                                                <xsl:text disable-output-escaping="yes">&amp;nbsp;</xsl:text>
-                                            </option>
+                                            <xsl:if test="$requirePermissions = '1'">
+                                                <xsl:attribute name="data-required">1</xsl:attribute>
+                                            </xsl:if>
+                                            <!-- Once answered, a required question can't go back to unanswered. -->
+                                            <xsl:if test="not($requirePermissions = '1' and ($allow_recording = '1' or $allow_recording = '2'))">
+                                                <option value="null">
+                                                    <xsl:if test="not($allow_recording)">
+                                                        <xsl:attribute name="selected">selected</xsl:attribute>
+                                                    </xsl:if>
+                                                    <xsl:text disable-output-escaping="yes">&amp;nbsp;</xsl:text>
+                                                </option>
+                                            </xsl:if>
                                             <option value="2">
                                                 <xsl:if test="$allow_recording = '2'">
                                                     <xsl:attribute name="selected">selected</xsl:attribute>
@@ -237,6 +272,7 @@
                                                 Yes
                                             </option>
                                         </select>
+                                        <div class="invalid-feedback">Please answer this question.</div>
                                     </div>
                                 </div>
                             </fieldset>

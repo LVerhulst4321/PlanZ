@@ -1,5 +1,6 @@
 <?php
 //	Copyright (c) 2011-2021 Peter Olszowka. All rights reserved. See copyright document for more details.
+require_once(__DIR__ . '/profile_permissions_functions.php');
 global $header_section;
 $header_section = HEADER_PARTICIPANT;
 
@@ -90,6 +91,18 @@ function participant_header($title, $noUserRequired = false, $loginPageStatus = 
             </div>
         </nav>
 <?php       }
+        // With REQUIRE_PROFILE_PERMISSIONS, remind participants with unanswered Permissions
+        // questions to answer them, on every page with the menu except My Profile itself.
+        if (basename($_SERVER['SCRIPT_NAME'] ?? '') !== 'my_contact.php'
+                && count(profile_unanswered_permissions_for($_SESSION['badgeid'] ?? null)) > 0) {
+            $alertClass = $bootstrap4 ? 'alert alert-warning' : 'alert';
+?>
+        <div id="unansweredPermissions" class="<?php echo $alertClass; ?>">
+            You have unanswered permissions questions. Please complete them on your
+            <a href="<?php echo BASE_PATH; ?>my_contact.php" class="alert-link">profile page</a>.
+        </div>
+<?php
+        }
     } else { // couldn't show menu
         if ($loginPageStatus === 'Consent') {
             require('dataConsent.php');

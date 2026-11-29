@@ -52,12 +52,20 @@ jobs:
           # db_name_sample.php normally pulls DB credentials from a system-wide
           # /etc/planz/db_env_sample.php; point it at our generated db_env.php instead.
           sed -i "s#'/etc/planz/db_env_sample.php'#(__DIR__ . '/db_env.php')#g" webpages/config/db_name.php
+          # Off by default; on here so tests/Functional/ProfilePermissionsPagesTest.php runs.
+          sed -i 's/define("REQUIRE_PROFILE_PERMISSIONS", FALSE);/define("REQUIRE_PROFILE_PERMISSIONS", TRUE);/' webpages/config/db_name.php
+          grep -q 'define("REQUIRE_PROFILE_PERMISSIONS", TRUE);' webpages/config/db_name.php
           sed -i \
             -e 's/define("DBHOSTNAME", "");/define("DBHOSTNAME", "127.0.0.1");/' \
             -e 's/define("DBUSERID", getenv("MYSQL_USER"));/define("DBUSERID", "db");/' \
             -e 's/define("DBPASSWORD", getenv("MYSQL_PASSWORD"));/define("DBPASSWORD", "db");/' \
             -e 's/define("DBDB", "");/define("DBDB", "db");/' \
             webpages/config/db_env.php
+
+      # EmptyDbase.dump doesn't include the latest upgrades (for example the participant
+      # streaming and recording columns), so bring the schema up to date as a real site would.
+      - name: Apply database upgrades
+        run: php scripts/db_update.php
 
       - name: Start the app (PHP built-in server)
         working-directory: webpages

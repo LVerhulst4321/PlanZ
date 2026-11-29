@@ -4,6 +4,7 @@ global $participant, $message, $message_error, $message2, $congoinfo, $title;
 $title="My Profile";
 require ('PartCommonCode.php'); // initialize db; check login;
 //                                  set $badgeid from session
+require_once('profile_permissions_functions.php');
 $regTypeField = USE_REGTYPE_DESCRIPTION ? "COALESCE(RT.message, CD.regtype) AS regtype" : "CD.regtype";
 $queryArray["participant_info"] = <<<EOD
 SELECT
@@ -45,6 +46,7 @@ $paramArray['enableUsePhotoQuestion'] = ENABLE_USE_PHOTO_QUESTION ? 1 : 0;
 $paramArray['enableStreamingQuestion'] = defined('ENABLE_ALLOW_STREAMING_QUESTION') && ENABLE_ALLOW_STREAMING_QUESTION ? 1 : 0;
 $paramArray['enableRecordingQuestion'] = defined('ENABLE_ALLOW_RECORDING_QUESTION') && ENABLE_ALLOW_RECORDING_QUESTION ? 1 : 0;
 $paramArray['enableBestwayQuestion'] = ENABLE_BESTWAY_QUESTION ? 1 : 0;
+$paramArray['requirePermissions'] = count(profile_required_permissions()) > 0 ? 1 : 0;
 $paramArray['useRegSystem'] = USE_REG_SYSTEM ? 1 : 0;
 $paramArray['maxBioLen'] = MAX_BIO_LEN;
 $paramArray['enablePronouns'] = (defined('USE_PRONOUNS') && USE_PRONOUNS) ? 1 : 0;
