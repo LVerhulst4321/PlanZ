@@ -39,6 +39,7 @@ define("PREF_DLY_SESNS_LMT", 5); // Input data verification limit for preferred 
 define("AVAILABILITY_ROWS", 8); // Number of rows of availability records to render
 define("MAX_BIO_LEN", 1000); // Maximum length (in characters) permitted for participant biographies
 define("MY_AVAIL_KIDS", FALSE); // Enables questions regarding no. of kids in Fasttrack on "My Availability"
+define("SHOW_SUGGESTED_GUESTS", TRUE); // FALSE hides the "Suggested Guests" question on "My Suggestions"; suggestions already given are kept
 define("ENABLE_SHARE_EMAIL_QUESTION", TRUE); // Enables question regarding sharing participant email address
 define("ENABLE_USE_PHOTO_QUESTION", TRUE); // Enables question regarding using participant photo for promotional purposes
 define("ENABLE_ALLOW_STREAMING_QUESTION", TRUE); // Enables question asking if participant is willing to be streamed on sessions.

@@ -6,7 +6,10 @@ require('PartCommonCode.php'); // sets $badgeid from $SESSION among other things
 require_once('renderMySuggestions.php');
 $paneltopics = getString("paneltopics");
 $otherideas = getString("otherideas");
-$suggestedguests = getString("suggestedguests");
+// With SHOW_SUGGESTED_GUESTS off, the form has no Suggested Guests question, so ignore anything
+// posted for it, and keep what participants entered before it was hidden (see the query below).
+$showGuests = is_suggested_guests_shown();
+$suggestedguests = $showGuests ? (string)getString("suggestedguests") : "";
 if (!may_I('my_suggestions_write')) {
     $message = "Currently, you do not have write access to this page.\n";
     $error = true;
@@ -24,12 +27,13 @@ $error = false;
 $paneltopicsE = mysqli_real_escape_string($linki, $paneltopics);
 $otherideasE = mysqli_real_escape_string($linki, $otherideas);
 $suggestedguestsE = mysqli_real_escape_string($linki, $suggestedguests);
+$updateGuests = $showGuests ? ", suggestedguests=VALUES(suggestedguests)" : "";
 $query = <<<EOD
 INSERT INTO ParticipantSuggestions (badgeid, paneltopics, otherideas, suggestedguests)
-    VALUES ("$badgeid", "$paneltopicsE", "$otherideasE", "$suggestedguestsE") 
-    ON DUPLICATE KEY UPDATE 
+    VALUES ("$badgeid", "$paneltopicsE", "$otherideasE", "$suggestedguestsE")
+    ON DUPLICATE KEY UPDATE
         badgeid = VALUES(badgeid), paneltopics=VALUES(paneltopics),
-        otherideas = VALUES(otherideas), suggestedguests=VALUES(suggestedguests);
+        otherideas = VALUES(otherideas)$updateGuests;
 EOD;
 if (!mysqli_query_exit_on_error($query)) {
     exit(); // Should have exited already
