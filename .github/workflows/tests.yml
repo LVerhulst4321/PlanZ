@@ -52,6 +52,9 @@ jobs:
           # db_name_sample.php normally pulls DB credentials from a system-wide
           # /etc/planz/db_env_sample.php; point it at our generated db_env.php instead.
           sed -i "s#'/etc/planz/db_env_sample.php'#(__DIR__ . '/db_env.php')#g" webpages/config/db_name.php
+          # On by default; off here so tests/Functional/MySuggestionsTest.php checks hiding it.
+          sed -i 's/define("SHOW_SUGGESTED_GUESTS", TRUE);/define("SHOW_SUGGESTED_GUESTS", FALSE);/' webpages/config/db_name.php
+          grep -q 'define("SHOW_SUGGESTED_GUESTS", FALSE);' webpages/config/db_name.php
           sed -i \
             -e 's/define("DBHOSTNAME", "");/define("DBHOSTNAME", "127.0.0.1");/' \
             -e 's/define("DBUSERID", getenv("MYSQL_USER"));/define("DBUSERID", "db");/' \

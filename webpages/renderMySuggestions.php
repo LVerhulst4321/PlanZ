@@ -1,5 +1,12 @@
 <?php
 // Copyright (c) 2005-2021 Peter Olszowka. All rights reserved. See copyright document for more details.
+
+// SHOW_SUGGESTED_GUESTS: FALSE hides the Suggested Guests question. It's shown if the setting
+// isn't defined, so sites that don't set it are unchanged.
+function is_suggested_guests_shown() {
+    return !defined('SHOW_SUGGESTED_GUESTS') || SHOW_SUGGESTED_GUESTS === true;
+}
+
 function renderMySuggestions($title, $error, $message, $paneltopics, $otherideas, $suggestedguests) {
     participant_header($title, false, 'Normal', true);
     echo "<div class=\"container mt-2\">";
@@ -31,14 +38,16 @@ function renderMySuggestions($title, $error, $message, $paneltopics, $otherideas
     }
     echo ">" . htmlspecialchars($otherideas, ENT_COMPAT) . "</textarea>\n";
     echo "    </div>\n";
-    echo "<div class=\"titledtextarea form-group\">\n";
-    echo "    <label for=\"suggestedguests\">Suggested Guests (please provide addresses and other contact information if possible):</label>\n";
-    echo "    <textarea class=\"form-control\" name=\"suggestedguests\" rows=\"8\" cols=\"72\"";
-    if (!may_I('my_suggestions_write')) {
-        echo " readonly class=\"readonly\"";
+    if (is_suggested_guests_shown()) {
+        echo "<div class=\"titledtextarea form-group\">\n";
+        echo "    <label for=\"suggestedguests\">Suggested Guests (please provide addresses and other contact information if possible):</label>\n";
+        echo "    <textarea class=\"form-control\" name=\"suggestedguests\" rows=\"8\" cols=\"72\"";
+        if (!may_I('my_suggestions_write')) {
+            echo " readonly class=\"readonly\"";
+        }
+        echo ">" . htmlspecialchars($suggestedguests, ENT_COMPAT) . "</textarea>\n";
+        echo "    </div>\n";
     }
-    echo ">" . htmlspecialchars($suggestedguests, ENT_COMPAT) . "</textarea>\n";
-    echo "    </div>\n";
     if (may_I('my_suggestions_write')) {
         echo "<div id=\"submit\"><button class=\"SubmitButton btn btn-primary\" type=\"submit\" name=\"submit\">Save</button></div>\n";
     }
