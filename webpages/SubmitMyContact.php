@@ -4,6 +4,7 @@ global $linki, $message_error, $returnAjaxErrors, $return500errors, $title;
 $title = "My Profile";
 require('PartCommonCode.php'); // initialize db; check login;
 //                                  set $badgeid from session
+require_once('profile_permissions_functions.php');
 $returnAjaxErrors = true;
 $return500errors = true;
 function update_participant($badgeid) {
@@ -13,6 +14,14 @@ function update_participant($badgeid) {
     $ParticipantsUpdated = false;
     if (($x = $_POST['ajax_request_action']) != "update_participant") {
         $message_error = "Invalid ajax_request_action: $x.  Database not updated.";
+        Render500ErrorAjax($message_error);
+        exit();
+    }
+    // With REQUIRE_PROFILE_PERMISSIONS, nothing is saved unless every Permissions question that
+    // is shown has an answer afterwards. My Profile won't let anyone save otherwise, so this
+    // only refuses requests that didn't come from it.
+    if (count(profile_unanswered_permissions_for($badgeid, $_POST)) > 0) {
+        $message_error = "Please answer all the questions under Permissions.  Database not updated.";
         Render500ErrorAjax($message_error);
         exit();
     }

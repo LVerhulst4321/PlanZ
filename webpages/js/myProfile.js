@@ -7,6 +7,7 @@ function MyProfile() {
     var cpw;
     var pwOK = true;
     var bioOK = true;
+    var permissionsOK = true;
     var maxBioLen;
     var htmlbioused = false;
     var bio_updated = false;
@@ -51,11 +52,27 @@ function MyProfile() {
         }
     };
 
+    // With REQUIRE_PROFILE_PERMISSIONS, each Permissions question that is shown has
+    // data-required, and must be answered Yes (1) or No (2) before anything can be saved.
+    this.validatePermissions = function validatePermissions() {
+        permissionsOK = true;
+        $("select.mycontrol[data-required]").each(function () {
+            var $select = $(this);
+            var answered = $select.val() === "1" || $select.val() === "2";
+            $select.toggleClass("is-invalid", !answered);
+            permissionsOK = permissionsOK && answered;
+        });
+    };
+
+    this.canSave = function canSave() {
+        return pwOK && bioOK && permissionsOK && (anyDirty || pw);
+    };
+
     this.bioChange = function bioChange() {
         $resultBoxDiv.html("&nbsp;").css("visibility", "hidden");
         anyDirty = true;
         this.validateBio();
-        $("#submitBTN").prop("disabled", (!pwOK || !bioOK || (!anyDirty && !pw)));
+        $("#submitBTN").prop("disabled", !this.canSave());
     };
 
     this.anyChange = function anyChange(event) {
@@ -68,7 +85,8 @@ function MyProfile() {
         } else if (targetId === "password" || targetId === "cpassword") {
             this.validatePW();
         }
-        $("#submitBTN").prop("disabled", (!pwOK || !bioOK || (!anyDirty && !pw)));
+        this.validatePermissions();
+        $("#submitBTN").prop("disabled", !this.canSave());
     };
 
     this.initialize = function initialize() {
@@ -112,6 +130,7 @@ function MyProfile() {
             htmlbioused = true;
         }
         this.validateBio();
+        this.validatePermissions();
         $("select.mycontrol").on("change", boundAnyChange);
         $("input.mycontrol[type='checkbox']").on("input", boundAnyChange);
         $("input.mycontrol[type='text']").on("input", boundAnyChange);

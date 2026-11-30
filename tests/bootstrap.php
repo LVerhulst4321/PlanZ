@@ -34,6 +34,7 @@ if (file_exists(PLANZ_ROOT . '/config/db_name.php')) {
 require_once PLANZ_ROOT . '/data_functions.php';
 require_once PLANZ_ROOT . '/validation_functions.php';
 require_once PLANZ_ROOT . '/my_sched_constr_func.php';
+require_once PLANZ_ROOT . '/profile_permissions_functions.php';
 
 require_once __DIR__ . '/TestDb.php';
 require_once __DIR__ . '/HttpClient.php';
