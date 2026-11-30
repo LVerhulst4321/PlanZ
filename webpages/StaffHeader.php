@@ -43,7 +43,8 @@ function staff_header($title, $bootstrap4 = false, $is_report = false, $reportCo
         $paramArray = array();
         $paramArray["title"] = $title;
         $paramArray["basepath"] = BASE_PATH;
-        $paramArray["adduser"] = !USE_REG_SYSTEM;
+        // With USE_REG_SYSTEM, users come from the registration system, so Create User is hidden.
+        $paramArray["adduser"] = USE_REG_SYSTEM === TRUE ? 0 : 1;
         if (isset($_SESSION['badgename'])) {
             $paramArray["badgename"] = $_SESSION['badgename'];
         }

@@ -12,6 +12,7 @@
     <xsl:param name="PARTICIPANT_PHOTOS" select="'0'"/>
     <xsl:param name="emailAvailable" select="'0'"/>
     <xsl:param name="isToolbarPresent" select="'0'"/>
+    <xsl:param name="adduser" select="'1'"/><!-- 0 when USE_REG_SYSTEM is on: users come from the registration system -->
     <!-- Set of <a> elements; contents of ReportMenuBS4Include.php -->
     <xsl:variable name="ConfigureReports"
         select="/doc/query[@queryname='permission_set']/row[@permatomtag='ConfigureReports']"/>
@@ -83,7 +84,7 @@
                             <xsl:if test="$emailAvailable = '1' and /doc/query[@queryname='permission_set']/row[@permatomtag='SendEmail']">
                                 <a class="dropdown-item" href="{$basepath}StaffSendEmailCompose.php">Send email</a>
                             </xsl:if>
-                            <xsl:if test="/doc/query[@queryname='permission_set']/row[@permatomtag='CreateUser']">
+                            <xsl:if test="$adduser = '1' and /doc/query[@queryname='permission_set']/row[@permatomtag='CreateUser']">
                                 <a class="dropdown-item" href="{$basepath}AddUser.php">Create User</a>
                             </xsl:if>
                         </div>

@@ -10,6 +10,7 @@
   <xsl:param name="reportMenuList" select="''"/>
   <xsl:param name="PARTICIPANT_PHOTOS" select="'0'"/>
   <xsl:param name="emailAvailable" select="'0'"/>
+  <xsl:param name="adduser" select="'1'"/><!-- 0 when USE_REG_SYSTEM is on: users come from the registration system -->
   <!-- Set of <li> elements; contents of ReportMenuInclude.php -->
   <xsl:variable name="ConfigureReports" select="/doc/query[@queryname='permission_set']/row[@permatomtag='ConfigureReports']"/>
   <xsl:variable name="AdminPhases" select="/doc/query[@queryname='permission_set']/row[@permatomtag='AdminPhases']"/>
@@ -91,7 +92,7 @@
                       <a href="{$basepath}StaffSendEmailCompose.php">Send email</a>
                     </li>
                   </xsl:if>
-                  <xsl:if test="/doc/query[@queryname='permission_set']/row[@permatomtag='CreateUser']">
+                  <xsl:if test="$adduser = '1' and /doc/query[@queryname='permission_set']/row[@permatomtag='CreateUser']">
                     <li>
                       <a href="{$basepath}AddUser.php">Create User</a>
                     </li>

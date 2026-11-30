@@ -153,6 +153,13 @@ if (!may_I('CreateUser') || !may_I('EditUserPermRoles')) {
     StaffRenderErrorPage($title, $message_error, true);
     exit();
 }
+// With USE_REG_SYSTEM, users come from the registration system. A user created here could take a
+// badge ID the registration system later gives someone else, who would then sign in as them.
+if (USE_REG_SYSTEM === TRUE) {
+    $message_error = "Users are created by the registration system, so they can't be created in PlanZ.";
+    StaffRenderErrorPage($title, $message_error, true);
+    exit();
+}
 $loggedInUserBadgeId = $_SESSION['badgeid'];
 ['mayIEditAllRoles' => $mayIEditAllRoles, 'rolesIMayEditArr' => $rolesIMayEditArr] = fetchMyEditableRoles($loggedInUserBadgeId);
 staff_header($title, true);
